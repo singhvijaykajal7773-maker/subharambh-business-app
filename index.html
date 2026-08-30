@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SubhArambhIndia — Chat</title>
+<link rel="icon" href="/logo.png" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ================= AUTH SCREEN ================= -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-card">
+    <img src="/logo.png" alt="SubhArambhIndia" class="auth-logo" />
+    <h1>SubhArambhIndia</h1>
+    <p class="auth-sub">Secure messaging — Demo Mode (no SMS/OTP provider required)</p>
+
+    <!-- Step 1: phone -->
+    <div id="step-phone" class="auth-step">
+      <label>Mobile Number</label>
+      <input id="input-phone" type="tel" placeholder="e.g. 9876543210" />
+      <button id="btn-request-otp" class="btn-primary">Send OTP</button>
+      <p class="auth-alt">or <a href="#" id="link-password-login">login with username &amp; password</a></p>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div id="step-otp" class="auth-step hidden">
+      <label>Enter OTP</label>
+      <p id="demo-otp-hint" class="demo-hint"></p>
+      <input id="input-otp" type="text" maxlength="6" placeholder="6-digit code" />
+      <button id="btn-verify-otp" class="btn-primary">Verify</button>
+      <p class="auth-alt"><a href="#" id="link-back-phone">‹ back</a></p>
+    </div>
+
+    <!-- Step 3: complete profile (new users) -->
+    <div id="step-profile" class="auth-step hidden">
+      <label>Your Name</label>
+      <input id="input-name" type="text" placeholder="Display name" />
+      <label>Username</label>
+      <input id="input-username" type="text" placeholder="Choose a username" />
+      <label>Password</label>
+      <input id="input-password" type="password" placeholder="Create a password" />
+      <button id="btn-complete-profile" class="btn-primary">Create Account</button>
+    </div>
+
+    <!-- Alt: password login -->
+    <div id="step-password" class="auth-step hidden">
+      <label>Username or Phone</label>
+      <input id="input-login-username" type="text" placeholder="Username or phone" />
+      <label>Password</label>
+      <input id="input-login-password" type="password" placeholder="Password" />
+      <button id="btn-login-password" class="btn-primary">Login</button>
+      <p class="auth-alt"><a href="#" id="link-back-phone-2">‹ back to OTP login</a></p>
+    </div>
+
+    <p id="auth-error" class="auth-error hidden"></p>
+  </div>
+</div>
+
+<!-- ================= MAIN APP ================= -->
+<div id="app-screen" class="app-screen hidden">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <img src="/logo.png" class="mini-logo" alt="logo" />
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chats">Chats</button>
+        <button class="tab-btn" data-tab="status">Status</button>
+        <button class="tab-btn" data-tab="contacts">Contacts</button>
+        <button class="tab-btn" data-tab="marketing">Marketing</button>
+        <button class="tab-btn" data-tab="settings">Settings</button>
+      </div>
+    </div>
+
+    <div id="tab-chats" class="tab-panel active">
+      <div class="panel-actions">
+        <button id="btn-new-group" class="btn-secondary">+ New Group</button>
+      </div>
+      <div id="chat-list" class="list"></div>
+    </div>
+
+    <div id="tab-status" class="tab-panel">
+      <div class="panel-actions">
+        <button id="btn-add-status" class="btn-secondary">+ Add Status</button>
+      </div>
+      <div id="status-list" class="list"></div>
+    </div>
+
+    <div id="tab-contacts" class="tab-panel">
+      <input id="contact-search" type="text" placeholder="Search people..." class="search-input" />
+      <div id="contact-list" class="list"></div>
+    </div>
+
+    <div id="tab-marketing" class="tab-panel">
+      <div class="panel-actions"><button id="btn-add-contact" class="btn-secondary">+ Contact</button> <button id="btn-demo-contacts" class="btn-secondary">Demo Data</button></div>
+      <div class="marketing-mini"><div><b id="m-contacts">0</b><span>Contacts</span></div><div><b id="m-campaigns">0</b><span>Campaigns</span></div><div><b id="m-sent">0</b><span>Sent</span></div><div><b id="m-read">0</b><span>Read</span></div></div>
+      <div class="marketing-actions"><button id="btn-new-campaign" class="btn-primary">Create Marketing Campaign</button></div>
+      <div class="marketing-section"><h4>Recent Campaigns</h4><div id="campaign-list"></div></div>
+      <div class="marketing-section"><h4>Contacts</h4><input id="marketing-contact-search" class="search-input" placeholder="Search customers..."/><div id="marketing-contact-list" class="list"></div></div>
+    </div>
+
+    <div id="tab-settings" class="tab-panel">
+      <div class="settings-profile">
+        <div class="avatar-lg" id="my-avatar">?</div>
+        <input id="settings-name" type="text" placeholder="Display name" />
+        <textarea id="settings-about" placeholder="About / bio"></textarea>
+        <button id="btn-save-profile" class="btn-secondary">Save Profile</button>
+      </div>
+      <button id="btn-logout" class="btn-danger">Logout</button>
+    </div>
+  </div>
+
+  <div id="chat-window" class="chat-window">
+    <div id="chat-empty" class="chat-empty">
+      <img src="/logo.png" class="empty-logo" alt="logo" />
+      <p>Select a chat to start messaging</p>
+    </div>
+
+    <div id="chat-active" class="chat-active hidden">
+      <div class="chat-header">
+        <button id="btn-mobile-back" class="mobile-back" title="Back to chats" aria-label="Back to chats">‹</button>
+        <div class="chat-header-info">
+          <div class="avatar-sm" id="chat-avatar"></div>
+          <div>
+            <div id="chat-title" class="chat-title"></div>
+            <div id="chat-subtitle" class="chat-subtitle"></div>
+          </div>
+        </div>
+        <button id="btn-group-info" class="btn-icon hidden" title="Group info">ⓘ</button>
+      </div>
+
+      <div id="messages" class="messages"></div>
+
+      <div id="typing-indicator" class="typing-indicator hidden"></div>
+
+      <div class="composer">
+        <label class="attach-btn" title="Attach file">
+          📎<input type="file" id="file-input" hidden />
+        </label>
+        <input id="message-input" type="text" placeholder="Type a message" autocomplete="off" />
+        <button id="btn-send" class="btn-primary">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="marketing-window" class="marketing-window hidden">
+    <div class="marketing-top"><div><h2>Business Marketing</h2><p>CRM, campaigns and customer follow-up — Demo Mode</p></div><span class="demo-badge">DEMO MODE</span></div>
+    <div class="marketing-note">No real WhatsApp messages are sent in Demo Mode. When you later connect an official provider, its rules and limits will be respected.</div>
+    <div class="marketing-overview"><div class="stat-card"><span>Contacts</span><strong id="md-contacts">0</strong></div><div class="stat-card"><span>Campaigns</span><strong id="md-campaigns">0</strong></div><div class="stat-card"><span>Sent</span><strong id="md-sent">0</strong></div><div class="stat-card"><span>Delivered</span><strong id="md-delivered">0</strong></div><div class="stat-card"><span>Read</span><strong id="md-read">0</strong></div></div>
+    <div class="marketing-grid"><section class="marketing-card"><h3>Campaigns</h3><div id="campaign-list-main"></div></section><section class="marketing-card"><h3>Customer List</h3><div id="marketing-contact-list-main"></div></section></div>
+  </div>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div id="modal-content" class="modal-content"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
